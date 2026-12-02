@@ -4,7 +4,7 @@ Every business WhatsApp number in one shared screen, on Meta's official Cloud AP
 
 [![Preview](preview.png)](https://cakkamidi.github.io/whatsapp-team-inbox-mockup/)
 
-**[Open the live mockup](https://cakkamidi.github.io/whatsapp-team-inbox-mockup/)** · [Full case study](https://cakkamidi.github.io/projects/team-inbox.html)
+**[Open the interactive mockup](https://cakkamidi.github.io/whatsapp-team-inbox-mockup/)**: drag, sort, tick and click through it · [Full case study](https://cakkamidi.github.io/projects/team-inbox.html)
 
 ## What it shows
 - One inbox for many numbers
