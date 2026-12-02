@@ -98,7 +98,39 @@
   });
 
   // Buttons
+  // Quantity steppers (− / +)
+  $$(".mock .qty").forEach(q => {
+    const val = q.querySelector("span");
+    q.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", e => {
+      e.stopPropagation();
+      const n = Math.max(0, (parseInt(text(val)) || 0) + (text(b) === "+" ? 1 : -1));
+      val.textContent = n;
+    }));
+  });
+  const modalOf = b => b.closest(".mock-body") && b.closest(".mock-body").querySelector(".modal-mock");
+
   const actions = [
+    [/^simpan$/i, b => { const m = modalOf(b); if (m) m.hidden = false; }],
+    [/^cek lagi$/i, b => { b.closest(".modal-mock").hidden = true; say("Check the quantities, then save again."); }],
+    [/^ya$/i, b => { const body = b.closest(".mock-body"); b.closest(".modal-mock").hidden = true; setPill(body.querySelector(".mock-row .pill"), "ok", "Selesai"); say("PO selesai. Stock is updated."); }],
+    [/^send$/i, () => {}],
+    [/^claim$/i, b => { setPill(b.parentElement.querySelector(".pill"), "ok", "Assigned to you"); b.remove(); say("Chat claimed. Other agents see it's yours."); }],
+    [/^save$/i, b => {
+      const body = b.closest(".mock-body"), m = modalOf(b), list = m && m.querySelector(".confirm-list"); if (!m) return;
+      if (list) list.innerHTML = $$("tbody tr", body).map(tr => { const c = tr.cells; return `<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px"><dt>${text(c[0])}</dt><dd>Rp ${text(c[1])}${text(c[2]) && text(c[2]) !== "—" ? " → Rp " + text(c[2]) : ""}</dd></div>`; }).join("");
+      m.hidden = false;
+    }],
+    [/^cancel$/i, b => { b.closest(".modal-mock").hidden = true; say("Nothing saved yet."); }],
+    [/confirm & save/i, b => { b.closest(".modal-mock").hidden = true; say("Prices saved after confirmation."); }],
+    [/simpan bonus/i, b => { const n = $$("td", b.closest(".mock")).filter(c => text(c) === "☑").length; say(`Compensation saved for ${n} product(s).`); }],
+    [/buat laporan/i, b => {
+      const body = b.closest(".mock-body").querySelector("table.jobs tbody"); if (!body) return;
+      const month = text(b.closest(".mock-body").querySelector(".input")) || "Juni 2026";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="mono">summary_bonus_${month.replace(/\s+/g, "_").toLowerCase()}.csv</td><td><span class="pill warn">Diproses…</span></td>`;
+      body.prepend(tr); say("Permintaan Anda sedang dalam proses.");
+      setTimeout(() => setPill(tr.querySelector(".pill"), "ok", "Siap ↓"), 2200);
+    }],
     [/submit for approval/i, b => { setPill(pillIn(b), "info", "Waiting for regional head"); say("Sent to the regional head for approval."); }],
     [/save draft/i, () => say("Draft saved.")],
     [/save bonuses/i, b => { const n = $$("td", b.closest(".mock")).filter(c => text(c) === "☑").length; say(`Bonuses saved for ${n} product(s).`); }],
@@ -119,22 +151,32 @@
     b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(); } });
   });
 
-  // Chat mockups: add a reply box that posts a message
-  $$(".mock-layout .mock-body").filter(b => $$(".card-mini", b).some(c => /Customer/.test(text(c)))).forEach(body => {
-    const row = document.createElement("div"); row.className = "mock-row";
-    row.innerHTML = '<div class="field" style="flex:1"><div class="input" contenteditable="true" style="cursor:text">Type a reply…</div></div><span class="mbtn" role="button" tabindex="0" style="cursor:pointer">Send</span>';
-    body.appendChild(row);
-    const box = row.querySelector(".input"), send = row.querySelector(".mbtn");
-    box.addEventListener("focus", () => { if (text(box) === "Type a reply…") box.textContent = ""; });
+  // Chat mockups: Reply / Internal note tabs, "/" quick replies, Enter to send
+  $$(".mock-body").filter(b => b.querySelector(".composer")).forEach(body => {
+    const row = body.querySelector(".composer"), box = row.querySelector(".input"), send = row.querySelector(".mbtn");
+    const tabs = $$(".tab", body); let mode = "reply";
+    const ph = () => mode === "note" ? "Write an internal note…" : "Type a reply… (Enter to send)";
+    tabs.forEach(t => { t.style.cursor = "pointer"; t.addEventListener("click", () => {
+      mode = /note/i.test(text(t)) ? "note" : "reply";
+      tabs.forEach(x => { x.classList.remove("on", "info"); }); t.classList.add("on", "info");
+      if (!box.matches(":focus")) box.textContent = ph();
+    }); });
+    box.addEventListener("focus", () => { if (/…/.test(text(box))) box.textContent = ""; });
+    const quick = { "/harga": "Our website packages start from Rp 3.5 jt. Here is the price list.", "/thanks": "Thank you for contacting us! We'll get back to you shortly." };
+    box.addEventListener("input", () => { const k = text(box); if (quick[k]) { box.textContent = quick[k]; say("Quick reply inserted."); } else if (k === "/") say("Quick replies: /harga, /thanks"); });
     const post = () => {
-      const msg = text(box); if (!msg || msg === "Type a reply…") return;
+      const msg = text(box); if (!msg || /…/.test(msg)) return;
       const c = document.createElement("div"); c.className = "card-mini"; c.style.marginLeft = "24px";
-      const now = new Date(); c.innerHTML = `<span class="sub">You · ${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span><br>`;
-      c.appendChild(document.createTextNode(msg)); body.insertBefore(c, row.previousElementSibling || row);
-      box.textContent = ""; say("Sent from the same number the customer wrote to.");
+      if (mode === "note") { c.style.background = "#fef9c3"; c.style.borderColor = "#fde047"; }
+      const now = new Date();
+      c.innerHTML = `<span class="sub">${mode === "note" ? "Internal note · only your team sees this" : "You"} · ${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}</span><br>`;
+      c.appendChild(document.createTextNode(msg));
+      body.insertBefore(c, $$(".tab", body)[0] ? $$(".tab", body)[0].parentElement : row);
+      box.textContent = "";
+      say(mode === "note" ? "Note saved. The customer doesn't see it." : "Sent from the same number the customer wrote to.");
     };
     send.addEventListener("click", post);
-    box.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); post(); } });
+    box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); post(); } });
   });
 
   // Sidebar items switch the active one
