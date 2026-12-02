@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Team Inbox | M. Hamidy C. C. Al Haque</title>
+  <meta name="description" content="Case study: a shared WhatsApp inbox on the official Cloud API, built with Laravel and Livewire for my own agency.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="wrap">
+    <a href="https://cakkamidi.github.io/" class="logo"><span class="logo__mark">MH</span><span class="logo__name">M. Hamidy C. C. Al Haque</span></a>
+    <nav><a href="https://cakkamidi.github.io/#work">All case studies</a><a href="https://cakkamidi.github.io/#contact" class="nav-cta">Contact</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="cs-hero">
+    <a class="back" href="https://cakkamidi.github.io/projects/team-inbox.html">Full case study on my portfolio →</a>
+    <p class="eyebrow">My agency · Dec 2026 · Sole developer</p>
+    <h1>WhatsApp team inbox</h1>
+    <p class="lede">
+      Every business WhatsApp number in one shared screen, on Meta's official Cloud API. Built and deployed on our own hosting.
+    </p>
+    <dl class="meta">
+      <div><dt>Role</dt><dd>Co-founder, sole developer</dd></div>
+      <div><dt>Stack</dt><dd>Laravel 13, Livewire 4, MySQL</dd></div>
+      <div><dt>Integrations</dt><dd>WhatsApp Cloud API, Telegram</dd></div>
+      <div><dt>Hosting</dt><dd>cPanel, scheduled jobs</dd></div>
+    </dl>
+    <p class="note">Screens are mockups with sample data.</p>
+  </section>
+
+  <section class="cs-section">
+    <h2>What I built</h2>
+
+    <div class="feature">
+      <div class="feature-text">
+        <h3>One inbox for many numbers</h3>
+        <p>One webhook serves every number; each message is routed by its phone number ID.</p>
+        <ul>
+          <li>Replies always go out from the number the customer wrote to</li>
+          <li>Labels, internal notes and quick replies per conversation</li>
+          <li>Shows who else is viewing a chat, so two agents don't reply at once</li>
+        </ul>
+        <div class="tags"><span>Webhooks</span><span>Livewire</span><span>Multi-tenant routing</span></div>
+      </div>
+      <div>
+        <div class="mock m-green">
+          <div class="mock-bar"><i></i><i></i><i></i><span class="url">inbox / conversations</span></div>
+          <div class="mock-layout">
+            <div class="mock-side"><span class="on">All numbers</span><span>Sales · 0812…</span><span>Support · 0813…</span><span>Unassigned</span></div>
+            <div class="mock-body">
+              <div class="mock-row"><h5>Budi · Sales line</h5><span class="pill info">Rina is viewing</span></div>
+              <div class="card-mini"><span class="sub">Customer · 09:41</span><br>Hi, can I get a quote for a company website?</div>
+              <div class="card-mini" style="margin-left:24px"><span class="sub">You · 09:43</span><br>Sure! Could you share your business type and pages needed?</div>
+              <div class="mock-row"><span class="pill ok">Lead</span><span class="sub">Reply window: 23h left</span></div>
+            </div>
+          </div>
+          <div class="insight">Replies always leave from the number the customer wrote to.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature flip">
+      <div class="feature-text">
+        <h3>Built to run cheaply and safely</h3>
+        <ul>
+          <li>Free mode: replies only inside WhatsApp's 24-hour window, no paid templates</li>
+          <li>Polling every 4 seconds while the tab is open, so no WebSockets or Redis on shared hosting</li>
+          <li>Media fetched from Meta on first open, then cached and pruned after 90 days</li>
+        </ul>
+        <div class="tags"><span>Cost-aware design</span><span>Caching</span><span>Scheduled jobs</span></div>
+      </div>
+      <div>
+        <div class="mock m-green">
+          <div class="mock-bar"><i></i><i></i><i></i><span class="url">scheduled jobs</span></div>
+          <div class="mock-body">
+            <table>
+              <thead><tr><th>Job</th><th>When</th><th>Last run</th></tr></thead>
+              <tbody>
+                <tr><td>Database backup → Telegram</td><td class="mono">nightly</td><td><span class="pill ok">Sent</span></td></tr>
+                <tr><td>Prune cached media &gt; 90 days</td><td class="mono">nightly</td><td><span class="pill ok">OK</span></td></tr>
+                <tr><td>Scheduler tick</td><td class="mono">every minute</td><td><span class="pill ok">OK</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="insight">Nightly backups go to Telegram, so a server problem doesn't lose chat history.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-text">
+        <h3>Accounts, security and reports</h3>
+        <ul>
+          <li>Admin and agent roles, with two-factor login</li>
+          <li>Audit log of key actions, and a reports page</li>
+          <li>Feature tests for the webhook, inbox, outbound messages and admin</li>
+        </ul>
+        <div class="tags"><span>2FA</span><span>Audit log</span><span>PHPUnit</span></div>
+      </div>
+      <div>
+        <div class="mock m-green">
+          <div class="mock-bar"><i></i><i></i><i></i><span class="url">reports</span></div>
+          <div class="mock-body">
+            <div class="grid-3">
+              <div class="card-mini"><span class="sub">Chats this week</span><b>184</b></div>
+              <div class="card-mini"><span class="sub">Median first reply</span><b>6 min</b></div>
+              <div class="card-mini"><span class="sub">Replies by Rina</span><b>92</b></div>
+            </div>
+          </div>
+          <div class="insight">Average and median first-response time, per agent and per number.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="next-cs">
+    <a href="https://cakkamidi.github.io/projects/ordering-platform.html">← F&amp;B ordering platform</a>
+    <a href="https://cakkamidi.github.io/projects/dealership-erp.html">Next: Dealership workshop ERP →</a>
+  </nav>
+</main>
+</body>
+</html>
