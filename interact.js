@@ -138,19 +138,61 @@
     [/save order/i, () => say("Modifier group order saved.")],
     [/confirm & apply/i, b => { const a = b.closest(".mock").querySelector(".alert"); if (a) { a.className = "alert ok"; a.textContent = "Prices updated in 14 stores."; } say("Prices applied."); }],
     [/^back$/i, () => say("Nothing was changed.")],
-    [/verify/i, b => { const m = b.closest(".mock"); $$(".input", m).forEach((i, k) => i.textContent = "486"[k] || ""); say("Code accepted. Consent recorded."); }],
+    [/verify/i, b => {
+      const m = b.closest(".mock"); $$(".input.mono", m).forEach((i, k) => i.textContent = "486"[k] || "");
+      const bar = m.querySelector(".sbar");
+      if (bar) { if (!/waiting/i.test(text(bar.querySelector(".on") || bar))) { say("Send the OTP first."); return; } stepTo(bar, "Approved"); }
+      say("Code accepted. Consent recorded.");
+    }],
+    [/send otp/i, b => { const bar = b.closest(".mock").querySelector(".sbar"); if (bar) stepTo(bar, "Waiting OTP"); say("OTP sent to +62 812-xxxx-1234."); }],
+    [/play alert/i, () => {
+      const line = "Traffic, traffic. Turn left heading three zero zero.";
+      try { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(line)); } catch (e) {}
+      say("🔊 " + line);
+    }],
+    [/copy letter/i, () => say("Cover letter copied. Paste it into the application.")],
+    [/copy answers/i, () => say("Screening answers copied.")],
     [/shortlist/i, b => { setPill(pillIn(b), "ok", "Shortlisted"); say("Shortlisted. A tailored CV will be prepared."); }],
     [/skip/i, b => { setPill(pillIn(b), "bad", "Skipped"); say("Skipped. It won't show again."); }],
     [/open ad/i, () => say("Opens the original job ad in a new tab.")],
     [/add status/i, () => say("New status form would open here.")],
   ];
-  $$(".mock .mbtn").forEach(b => {
+  function stepTo(bar, label) {
+    $$(".pill", bar).forEach(p => { p.classList.remove("on", "info", "ok"); if (text(p) === label) p.classList.add("on", label === "Approved" ? "ok" : "info"); });
+  }
+
+  // Phone page tabs and moving a job card between tabs
+  const counts = mock => $$(".ptab", mock).forEach(t => { const p = mock.querySelector(`.ppanel[data-t="${t.dataset.t}"]`); const n = p ? $$(".jcard", p).length : 0;
+    t.querySelector("b").textContent = n; if (p) { const e = p.querySelector(".empty"); if (e) e.hidden = n > 0; } });
+  $$(".mock .ptab").forEach(t => { t.style.cursor = "pointer"; t.addEventListener("click", () => {
+    const mock = t.closest(".mock");
+    $$(".ptab", mock).forEach(x => x.classList.remove("on", "info")); t.classList.add("on", "info");
+    $$(".ppanel", mock).forEach(p => p.hidden = p.dataset.t !== t.dataset.t);
+  }); });
+  const moveCard = b => {
+    const card = b.closest(".jcard"), mock = b.closest(".mock"), to = b.dataset.to;
+    const dest = mock.querySelector(`.ppanel[data-t="${to}"]`);
+    if (dest) {
+      const pill = card.querySelector(".pill"); if (pill) pill.remove();
+      const row = card.querySelector(".mock-row:last-child");
+      if (to === "Shortlisted") row.innerHTML = '<span class="mbtn" data-to="Applied">Applied ✓</span><span class="mbtn ghost">Open ad</span>';
+      if (to === "Applied") row.innerHTML = '<span class="mbtn" data-to="Interview">Interview</span><span class="mbtn ghost">Open ad</span>';
+      if (to === "Interview") row.innerHTML = '<span class="sub">Interview prep doc created</span>';
+      $$(".mbtn", row).forEach(wire);
+      dest.appendChild(card);
+    } else card.remove();
+    counts(mock);
+    say(dest ? `Moved to ${to}.` : `${to}. It won't show again.`);
+  };
+
+  function wire(b) {
     b.style.cursor = "pointer"; b.setAttribute("role", "button"); b.tabIndex = 0;
-    const run = () => { const a = actions.find(([re]) => re.test(text(b))); a ? a[1](b) : say(text(b)); };
+    const run = () => { if (b.dataset.to) return moveCard(b); const a = actions.find(([re]) => re.test(text(b))); a ? a[1](b) : say(text(b)); };
     b.addEventListener("click", run);
     b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(); } });
-  });
-
+  }
+  $$(".mock").forEach(m => { if (m.querySelector(".ptab")) counts(m); });
+  $$(".mock .mbtn").forEach(wire);
   // Chat mockups: Reply / Internal note tabs, "/" quick replies, Enter to send
   $$(".mock-body").filter(b => b.querySelector(".composer")).forEach(body => {
     const row = body.querySelector(".composer"), box = row.querySelector(".input"), send = row.querySelector(".mbtn");
